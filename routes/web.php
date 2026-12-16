@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BukuController;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Route;
 
 // Halaman publik terpisah (dapat diakses tanpa login)
@@ -23,4 +24,10 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middl
 Route::middleware('auth')->prefix('admin')->group(function () {
     Route::get('/books/export-pdf', [BukuController::class, 'exportPdf'])->name('books.exportPdf');
     Route::resource('books', BukuController::class);
+});
+
+// Route sementara untuk migrasi & seeding di Wasmer (hapus setelah selesai)
+Route::get('/run-migrate-uas-9981', function () {
+    Artisan::call('migrate:fresh', ['--seed' => true, '--force' => true]);
+    return '<pre>' . Artisan::output() . '</pre>';
 });
